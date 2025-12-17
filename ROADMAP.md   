@@ -1,0 +1,318 @@
+# Learning Roadmap – OpenResty System Engineer
+
+> 这是一个 **可滚动调整的系统级学习路线**，目标是具备：
+> - 源码级理解能力
+> - 系统级调试能力
+> - 性能与可观测性设计能力
+
+---
+
+## Phase 0：C & 运行时基础（第 1 个月）
+
+**目标**：C 成为母语，调试成为习惯
+
+- 内存布局 / ABI / undefined behavior
+- malloc / free / glibc
+- ELF / dynamic linker
+- gdb / strace
+
+🎯 产出：
+- mini http server（epoll）
+- gdb 调试记录
+
+---
+
+## Phase 1：Linux 系统与网络（第 2–3 个月）
+
+**目标**：理解“请求为什么慢”
+
+- epoll / io_uring
+- TCP 状态机
+- socket buffer / backlog
+- perf / flamegraph
+
+🎯 产出：
+- 高并发 server + perf 分析报告
+
+---
+
+## Phase 2：Nginx & OpenResty（第 4–5 个月）
+
+**目标**：理解 Web 服务器内部机制
+
+- Nginx event loop & phases
+- OpenResty cosocket
+- Lua 与 Nginx 的 glue
+
+🎯 产出：
+- 自定义 Nginx module
+- OpenResty 可观测插件
+
+---
+
+## Phase 3：LuaJIT & VM（第 6–7 个月）
+
+**目标**：理解 JIT 与 VM 行为
+
+- bytecode
+- tracing JIT
+- GC / write barrier
+
+🎯 产出：
+- JIT on/off 性能对比
+- trace 行为分析
+
+---
+
+## Phase 4：调试 & 动态追踪（第 8–9 个月）
+
+**目标**：机器调试 / 机器分析
+
+- gdb / core dump
+- perf / uprobes
+- eBPF / BCC
+
+🎯 产出：
+- eBPF Nginx latency tracer
+
+---
+
+## Phase 5：多运行时可观测性（第 10–12 个月）
+
+**目标**：快速理解任意技术栈
+
+- JVM / Node.js / Python
+- GC / event loop / GIL
+
+🎯 产出：
+- 跨语言 runtime tracing demo
+
+---
+
+## 最终目标
+
+- 能快速读懂大型系统源码
+- 能定位复杂性能与并发问题
+- 能设计自动化调试与分析工具
+
+这不是一条“速成路线”，而是一条 **工程师成长曲线**。
+
+
+
+## 📦 仓库总览
+
+```
+openresty-system-labs/
+├── README.md                 # 仓库总说明（学习地图）
+├── ROADMAP.md                # 6–12 个月学习路线
+├── docs/                     # 关键知识沉淀（不是复制文档）
+│   ├── c-runtime.md
+│   ├── linux-kernel.md
+│   ├── nginx-internals.md
+│   ├── luajit-vm.md
+│   ├── ebpf-tracing.md
+│   └── debugging-method.md
+│
+├── 00-c-runtime/             # C & 运行时基础
+├── 01-linux-system/          # Linux 系统编程
+├── 02-nginx-core/            # Nginx 核心
+├── 03-openresty-lua/         # OpenResty / Lua
+├── 04-luajit-internals/      # LuaJIT VM & JIT
+├── 05-debugging-tools/       # GDB / perf / flamegraph
+├── 06-ebpf-tracing/          # SystemTap / BCC / eBPF
+├── 07-virtualization/        # Docker / KVM / QEMU
+├── 08-runtime-observability/ # JVM / Node / Python 可观测性
+└── playground/               # 即兴实验 & PoC
+```
+
+
+
+0️⃣ 00-c-runtime（C 语言 & 运行时）
+
+```
+00-c-runtime/
+├── README.md
+├── memory-layout/
+│   ├── struct_padding.c
+│   ├── cacheline_test.c
+│   └── README.md
+├── malloc/
+│   ├── malloc_trace.c
+│   ├── arena_analysis.md
+│   └── README.md
+├── elf-loader/
+│   ├── hello.c
+│   ├── inspect.sh
+│   └── README.md
+└── mini-http-server/
+    ├── server.c
+    ├── epoll.c
+    ├── Makefile
+    └── gdb-notes.md
+```
+
+ 🎯 目标：C 是母语，GDB 是日常工具
+
+1️⃣ 01-linux-system（Linux 系统编程）
+
+```
+01-linux-system/
+├── README.md
+├── io-models/
+│   ├── select.c
+│   ├── epoll.c
+│   └── io_uring.c
+├── network/
+│   ├── tcp_states.md
+│   ├── socket_buffer.c
+│   └── backlog_test.c
+├── perf-analysis/
+│   ├── cpu-bound/
+│   ├── io-bound/
+│   └── flamegraph.svg
+└── scheduler/
+    ├── context_switch.c
+    └── perf-notes.md
+```
+🎯 目标：知道“为什么慢”
+
+2️⃣ 02-nginx-core（Nginx 内部）
+
+```
+02-nginx-core/
+├── README.md
+├── build-nginx/
+│   └── build.sh
+├── event-loop/
+│   ├── event_flow.md
+│   └── epoll_mapping.md
+├── phases/
+│   ├── phase_diagram.md
+│   └── hook_demo.c
+└── custom-module/
+    ├── ngx_http_demo_module.c
+    └── README.md
+```
+🎯 目标：能画出 Nginx 请求生命周期
+
+
+3️⃣ 03-openresty-lua（OpenResty & Lua）
+```
+03-openresty-lua/
+├── README.md
+├── lua-basics/
+│   ├── metatable.lua
+│   ├── coroutine.lua
+│   └── ffi.lua
+├── ngx-lifecycle/
+│   ├── phases.lua
+│   └── timers.lua
+├── cosocket/
+│   └── redis_client.lua
+└── observability-plugin/
+    ├── access.lua
+    ├── log.lua
+    └── trace_schema.json
+```
+🎯 目标：OpenResty ≠ Lua 脚本，而是 runtime 系统
+
+4️⃣ 04-luajit-internals（LuaJIT VM）
+```
+04-luajit-internals/    
+├── README.md
+├── bytecode/
+│   └── bytecode_dump.lua
+├── jit-trace/
+│   ├── trace_analysis.md
+│   └── side_exit.lua
+├── gc/
+│   ├── write_barrier.md
+│   └── gc_test.lua
+└── perf-compare/
+    ├── jit_on.lua
+    ├── jit_off.lua
+    └── perf.md
+```
+🎯 目标：理解 JIT 为什么“有时快，有时慢”
+
+
+5️⃣ 05-debugging-tools（调试 & 性能）
+
+```
+05-debugging-tools/
+├── gdb/
+│   ├── core_dump.md
+│   ├── watchpoint.md
+│   └── cheat_sheet.md
+├── perf/
+│   ├── perf_record.sh
+│   └── flamegraph.svg
+└── strace-ltrace/
+    └── syscall_flow.md
+```
+
+🎯 目标：调试是第一生产力
+
+6️⃣ 06-ebpf-tracing（动态追踪）
+
+```
+06-ebpf-tracing/
+├── README.md
+├── kprobe/
+│   └── tcp_rtt.c
+├── uprobe/
+│   └── nginx_latency.c
+├── bcc/
+│   └── malloc_trace.py
+└── openresty-trace/
+    ├── request_latency.bpf.c
+    └── visualize.py
+    
+```
+🎯 目标：机器级调试 / 自动化分析
+
+7️⃣ 07-virtualization（虚拟化）
+
+```
+07-virtualization/
+├── docker/
+│   ├── container_perf.md
+│   └── ns_cgroup.md
+├── kvm/
+│   └── vm_exit_analysis.md
+└── qemu/
+    └── tracing.md
+```
+
+8️⃣ 08-runtime-observability（多语言运行时）
+```
+08-runtime-observability/
+├── jvm/
+│   ├── gc_trace.bpf.c
+│   └── safepoint.md
+├── nodejs/
+│   └── eventloop_trace.md
+└── python/
+    └── gil_analysis.md
+```
+
+🎯 目标：快速理解任何语言 VM
+
+🧪 playground（自由实验区）
+
+```
+playground/
+├── weird_bug/
+├── perf_mystery/
+└── ideas.md
+```
+
+
+
+
+
+
+
+
+
+
